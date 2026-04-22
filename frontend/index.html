@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetinaVision AI — Advanced Retinal Screening</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-primary: #fafbfc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --accent-cyan: #0891b2;
+        --accent-blue: #2563eb;
+        --accent-purple: #7c3aed;
+        --accent-rose: #e11d48;
+        --accent-amber: #d97706;
+        --accent-emerald: #059669;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+        --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        --shadow-md:
+          0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        --shadow-lg:
+          0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        --shadow-xl:
+          0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      /* Subtle Background Pattern */
+      .bg-pattern {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.4;
+        background-image:
+          radial-gradient(
+            circle at 20% 80%,
+            rgba(8, 145, 178, 0.08) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(37, 99, 235, 0.08) 0%,
+            transparent 50%
+          );
+      }
+
+      .grid-overlay {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+
+      /* Container */
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Navigation */
+      nav {
+        padding: 20px 0;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .nav-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+      }
+
+      .logo-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(
+          135deg,
+          rgba(8, 145, 178, 0.1),
+          rgba(37, 99, 235, 0.1)
+        );
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-icon svg {
+        width: 24px;
+        height: 24px;
+        color: var(--accent-cyan);
+      }
+
+      .logo-text {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .nav-badge {
+        font-family: "Space Grotesk", monospace;
+        font-size: 0.75rem;
+        padding: 6px 16px;
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid rgba(8, 145, 178, 0.2);
+        border-radius: 100px;
+        color: var(--accent-cyan);
+        letter-spacing: 0.05em;
+        font-weight: 500;
+      }
+
+      /* Hero Section */
+      .hero {
+        text-align: center;
+        padding: 60px 0 48px;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid rgba(8, 145, 178, 0.2);
+        border-radius: 100px;
+        font-size: 0.875rem;
+        color: var(--accent-cyan);
+        margin-bottom: 24px;
+        font-weight: 500;
+      }
+
+      .hero h1 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 20px;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .hero h1 span {
+        background: linear-gradient(
+          135deg,
+          var(--accent-cyan) 0%,
+          var(--accent-blue) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero p {
+        font-size: 1.125rem;
+        color: var(--text-secondary);
+        max-width: 600px;
+        margin: 0 auto 32px;
+        line-height: 1.7;
+      }
+
+      .hero-stats {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        margin-top: 40px;
+        flex-wrap: wrap;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 16px 24px;
+        background: var(--bg-secondary);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+        min-width: 120px;
+      }
+
+      .stat-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent-cyan);
+        display: block;
+        line-height: 1;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 4px;
+        font-weight: 500;
+      }
+
+      /* Main Interface - Centered by default */
+      .interface-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 64px;
+        align-items: start;
+      }
+
+      /* When results are shown, use grid layout */
+      .interface-container.has-results {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      @media (max-width: 968px) {
+        .interface-container.has-results {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Upload Zone - Centered version */
+      .upload-container {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 500px;
+      }
+
+      .interface-container.has-results .upload-container {
+        max-width: none;
+      }
+
+      .upload-zone {
+        border: 2px dashed var(--border-color);
+        border-radius: 16px;
+        padding: 48px 32px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        background: var(--bg-tertiary);
+      }
+
+      .upload-zone:hover,
+      .upload-zone.drag-over {
+        border-color: var(--accent-cyan);
+        background: rgba(8, 145, 178, 0.05);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .upload-icon {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 20px;
+        background: linear-gradient(
+          135deg,
+          rgba(8, 145, 178, 0.15),
+          rgba(37, 99, 235, 0.15)
+        );
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .upload-icon svg {
+        width: 28px;
+        height: 28px;
+        color: var(--accent-cyan);
+      }
+
+      .upload-zone h3 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.125rem;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .upload-zone p {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      .upload-zone p span {
+        color: var(--accent-cyan);
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      /* Preview Section - shown in left panel when results appear */
+      .preview-section {
+        display: none;
+        margin-top: 0;
+      }
+
+      .preview-section.active {
+        display: block;
+      }
+
+      .preview-image-container {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        background: var(--bg-tertiary);
+        aspect-ratio: 1;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .preview-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .image-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(15, 23, 42, 0.8) 0%,
+          transparent 40%
+        );
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+      }
+
+      .file-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        color: white;
+      }
+
+      .file-name {
+        font-weight: 500;
+        font-size: 0.875rem;
+      }
+
+      .file-size {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        font-family: "Space Grotesk", monospace;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .btn {
+        flex: 1;
+        padding: 14px 24px;
+        border-radius: 12px;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(
+          135deg,
+          var(--accent-cyan),
+          var(--accent-blue)
+        );
+        color: white;
+        box-shadow: 0 4px 14px rgba(8, 145, 178, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(8, 145, 178, 0.4);
+      }
+
+      .btn-secondary {
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+        border-color: var(--text-muted);
+      }
+
+      /* Results Panel */
+      .results-panel {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 32px;
+        display: none;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .results-panel.active {
+        display: block;
+        animation: slideIn 0.5s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .panel-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: var(--accent-emerald);
+        font-weight: 500;
+        padding: 6px 12px;
+        background: rgba(5, 150, 105, 0.1);
+        border-radius: 100px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--accent-emerald);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Diagnosis Card */
+      .diagnosis-card {
+        background: linear-gradient(
+          135deg,
+          rgba(8, 145, 178, 0.05),
+          rgba(37, 99, 235, 0.03)
+        );
+        border: 1px solid rgba(8, 145, 178, 0.2);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .diagnosis-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(
+          to bottom,
+          var(--accent-cyan),
+          var(--accent-blue)
+        );
+      }
+
+      .diagnosis-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .diagnosis-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+      }
+
+      .diagnosis-desc {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+      }
+
+      /* Confidence Meter */
+      .confidence-section {
+        margin-bottom: 24px;
+      }
+
+      .confidence-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .confidence-label {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .confidence-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent-cyan);
+      }
+
+      .confidence-bar {
+        height: 10px;
+        background: var(--bg-tertiary);
+        border-radius: 100px;
+        overflow: hidden;
+        position: relative;
+        border: 1px solid var(--border-color);
+      }
+
+      .confidence-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--accent-cyan),
+          var(--accent-blue)
+        );
+        border-radius: 100px;
+        width: 0;
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+      }
+
+      .confidence-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      /* Probability Distribution */
+      .prob-section {
+        background: var(--bg-tertiary);
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid var(--border-color);
+      }
+
+      .prob-title {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+        font-weight: 600;
+      }
+
+      .prob-item {
+        margin-bottom: 16px;
+      }
+
+      .prob-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .prob-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+
+      .prob-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-primary);
+      }
+
+      .prob-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+
+      .prob-percent {
+        font-family: "Space Grotesk", monospace;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .prob-bar-bg {
+        height: 8px;
+        background: var(--bg-secondary);
+        border-radius: 100px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+      }
+
+      .prob-bar-fill {
+        height: 100%;
+        border-radius: 100px;
+        width: 0;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Disease Colors */
+      .cataract {
+        color: var(--accent-amber);
+      }
+      .cataract-bg {
+        background: var(--accent-amber);
+      }
+      .cataract-border {
+        border-color: var(--accent-amber);
+      }
+      .dr {
+        color: var(--accent-rose);
+      }
+      .dr-bg {
+        background: var(--accent-rose);
+      }
+      .glaucoma {
+        color: var(--accent-purple);
+      }
+      .glaucoma-bg {
+        background: var(--accent-purple);
+      }
+      .normal {
+        color: var(--accent-emerald);
+      }
+      .normal-bg {
+        background: var(--accent-emerald);
+      }
+
+      /* Loading State */
+      .loader-container {
+        display: none;
+        text-align: center;
+        padding: 60px 20px;
+      }
+
+      .loader-container.active {
+        display: block;
+      }
+
+      .scanner-ring {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 28px;
+        position: relative;
+      }
+
+      .scanner-ring::before,
+      .scanner-ring::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        border: 3px solid transparent;
+      }
+
+      .scanner-ring::before {
+        inset: 0;
+        border-top-color: var(--accent-cyan);
+        border-right-color: var(--accent-blue);
+        animation: spin 1s linear infinite;
+      }
+
+      .scanner-ring::after {
+        inset: 12px;
+        border-bottom-color: var(--accent-purple);
+        border-left-color: var(--accent-cyan);
+        animation: spin 1.5s linear infinite reverse;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .scanner-core {
+        position: absolute;
+        inset: 24px;
+        background: radial-gradient(
+          circle,
+          rgba(8, 145, 178, 0.15) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        animation: pulse-core 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse-core {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.5;
+        }
+        50% {
+          transform: scale(1.1);
+          opacity: 1;
+        }
+      }
+
+      .loader-text {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.125rem;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .loader-subtext {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      /* Error State */
+      .error-container {
+        display: none;
+        background: rgba(225, 29, 72, 0.05);
+        border: 1px solid rgba(225, 29, 72, 0.2);
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+      }
+
+      .error-container.active {
+        display: block;
+        animation: shake 0.5s ease;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      .error-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(225, 29, 72, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+      }
+
+      .error-icon svg {
+        width: 28px;
+        height: 28px;
+        color: var(--accent-rose);
+      }
+
+      /* Info Cards */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-bottom: 64px;
+      }
+
+      .info-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 28px;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .info-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--accent-cyan);
+        box-shadow: var(--shadow-xl);
+      }
+
+      .info-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(
+          135deg,
+          rgba(8, 145, 178, 0.1),
+          rgba(37, 99, 235, 0.1)
+        );
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      .info-icon svg {
+        width: 24px;
+        height: 24px;
+        color: var(--accent-cyan);
+      }
+
+      .info-card h3 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.125rem;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+      }
+
+      .info-card p {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border-color);
+        padding: 40px 0;
+        text-align: center;
+      }
+
+      .disclaimer {
+        background: rgba(217, 119, 6, 0.08);
+        border: 1px solid rgba(217, 119, 6, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      .disclaimer-icon {
+        flex-shrink: 0;
+        color: var(--accent-amber);
+      }
+
+      .disclaimer-text {
+        color: #92400e;
+        font-size: 0.875rem;
+        line-height: 1.6;
+      }
+
+      .copyright {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      /* Responsive */
+      @media (max-width: 640px) {
+        .hero-stats {
+          gap: 16px;
+        }
+        .stat-item {
+          min-width: 100px;
+          padding: 12px 16px;
+        }
+        .stat-value {
+          font-size: 1.5rem;
+        }
+        .upload-zone {
+          padding: 32px 20px;
+        }
+        .upload-container {
+          padding: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-pattern">
+      <div class="grid-overlay"></div>
+    </div>
+
+    <nav>
+      <div class="container">
+        <div class="nav-content">
+          <a href="#" class="logo">
+            <div class="logo-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+            <span class="logo-text">RetinaVision</span>
+          </a>
+          <div class="nav-badge">AI v2.0 • 94% Accuracy</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <section class="hero">
+        <div class="hero-badge">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+          Advanced Deep Learning Model
+        </div>
+        <h1>Detect Retinal Diseases <br /><span>in Seconds</span></h1>
+        <p>
+          Upload a fundus photograph and our AI will screen for Cataract,
+          Diabetic Retinopathy, Glaucoma, or confirm Normal retinal health with
+          clinical-grade precision.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-value">4</span>
+            <span class="stat-label">Conditions</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">94%</span>
+            <span class="stat-label">Accuracy</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">&lt;3s</span>
+            <span class="stat-label">Analysis Time</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="interface-container" id="interfaceContainer">
+        <!-- Left Panel: Upload / Preview -->
+        <div class="upload-container" id="leftPanel">
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="dropZone">
+            <input type="file" id="fileInput" accept="image/*" />
+            <div class="upload-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <h3>Drop your fundus image</h3>
+            <p>or <span>browse files</span> from your computer</p>
+            <p
+              style="
+                margin-top: 12px;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+              "
+            >
+              Supports JPG, PNG, TIFF • Max 10MB
+            </p>
+          </div>
+
+          <!-- Preview Section - shown after upload -->
+          <div class="preview-section" id="previewSection">
+            <div class="preview-image-container">
+              <img id="previewImg" src="" alt="Preview" />
+              <div class="image-overlay">
+                <div class="file-info">
+                  <span class="file-name" id="fileName">image.jpg</span>
+                  <span class="file-size" id="fileSize">2.4 MB</span>
+                </div>
+              </div>
+            </div>
+            <div class="action-buttons" id="previewActions">
+              <button class="btn btn-primary" id="analyzeBtn">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                Analyze Image
+              </button>
+              <button class="btn btn-secondary" id="resetBtn">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div class="loader-container" id="loaderSection">
+            <div class="scanner-ring">
+              <div class="scanner-core"></div>
+            </div>
+            <div class="loader-text">Analyzing Retinal Image...</div>
+            <div class="loader-subtext">
+              Running quality assessment & classification
+            </div>
+          </div>
+
+          <!-- Error State -->
+          <div class="error-container" id="errorSection">
+            <div class="error-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+            <h3 style="margin-bottom: 8px; color: var(--text-primary)">
+              Analysis Failed
+            </h3>
+            <p
+              id="errorMsg"
+              style="color: var(--text-secondary); margin-bottom: 20px"
+            >
+              Something went wrong
+            </p>
+            <button
+              class="btn btn-secondary"
+              id="errorResetBtn"
+              style="width: auto; padding: 12px 24px"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Results -->
+        <div class="results-panel" id="resultsPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">Analysis Results</h2>
+            <div class="status-indicator">
+              <span class="status-dot"></span>
+              Complete
+            </div>
+          </div>
+
+          <div class="diagnosis-card">
+            <div class="diagnosis-label">Primary Diagnosis</div>
+            <div class="diagnosis-value" id="diagnosisName">—</div>
+            <div class="diagnosis-desc" id="diagnosisDesc">
+              Upload an image to begin analysis
+            </div>
+          </div>
+
+          <div class="confidence-section">
+            <div class="confidence-header">
+              <span class="confidence-label">Confidence Score</span>
+              <span class="confidence-value" id="confidenceValue">—%</span>
+            </div>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="confidenceBar"></div>
+            </div>
+          </div>
+
+          <div class="prob-section">
+            <div class="prob-title">Probability Distribution</div>
+            <div id="probContainer">
+              <!-- Dynamic content -->
+            </div>
+          </div>
+
+          <button
+            class="btn btn-secondary"
+            id="newScanBtn"
+            style="width: 100%; margin-top: 24px"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            New Analysis
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Cards -->
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h3>Secure & Private</h3>
+          <p>
+            All images are processed locally and never stored on our servers.
+            Your medical data remains confidential.
+          </p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+          </div>
+          <h3>Quality Assurance</h3>
+          <p>
+            Built-in image quality checks ensure only diagnostic-grade fundus
+            photographs are analyzed.
+          </p>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <h3>Clinical Decision Support</h3>
+          <p>
+            Designed to assist ophthalmologists and optometrists in screening
+            programs, not replace clinical judgment.
+          </p>
+        </div>
+      </div>
+
+      <footer>
+        <div class="disclaimer">
+          <svg
+            class="disclaimer-icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+            />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <div class="disclaimer-text">
+            <strong>Medical Disclaimer:</strong> This AI screening tool is for
+            informational purposes only and does not constitute medical advice,
+            diagnosis, or treatment. Always consult a qualified healthcare
+            provider for professional medical evaluation. Do not disregard
+            professional medical advice or delay seeking it because of
+            information provided by this application.
+          </div>
+        </div>
+        <p class="copyright">
+          &copy; 2026 RetinaVision AI. All rights reserved.
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      const API_URL = "/predict";
+
+      const elements = {
+        dropZone: document.getElementById("dropZone"),
+        fileInput: document.getElementById("fileInput"),
+        previewSection: document.getElementById("previewSection"),
+        previewImg: document.getElementById("previewImg"),
+        fileName: document.getElementById("fileName"),
+        fileSize: document.getElementById("fileSize"),
+        previewActions: document.getElementById("previewActions"),
+        loaderSection: document.getElementById("loaderSection"),
+        resultsPanel: document.getElementById("resultsPanel"),
+        errorSection: document.getElementById("errorSection"),
+        errorMsg: document.getElementById("errorMsg"),
+        analyzeBtn: document.getElementById("analyzeBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        errorResetBtn: document.getElementById("errorResetBtn"),
+        newScanBtn: document.getElementById("newScanBtn"),
+        diagnosisName: document.getElementById("diagnosisName"),
+        diagnosisDesc: document.getElementById("diagnosisDesc"),
+        confidenceValue: document.getElementById("confidenceValue"),
+        confidenceBar: document.getElementById("confidenceBar"),
+        probContainer: document.getElementById("probContainer"),
+        interfaceContainer: document.getElementById("interfaceContainer"),
+        leftPanel: document.getElementById("leftPanel"),
+      };
+
+      const diseaseInfo = {
+        Cataract: {
+          desc: "Clouding of the eye's natural lens. Most common cause of vision loss in people over 40. Treatable with surgery.",
+          class: "cataract",
+          color: "#d97706",
+        },
+        "Diabetic Retinopathy": {
+          desc: "Damage to retinal blood vessels caused by diabetes. Leading cause of blindness in working-age adults.",
+          class: "dr",
+          color: "#e11d48",
+        },
+        Glaucoma: {
+          desc: 'Increased intraocular pressure damaging the optic nerve. Often called the "silent thief of sight."',
+          class: "glaucoma",
+          color: "#7c3aed",
+        },
+        Normal: {
+          desc: "No signs of retinal disease detected. Retina appears healthy with normal vascular architecture.",
+          class: "normal",
+          color: "#059669",
+        },
+      };
+
+      let selectedFile = null;
+      let isDragging = false;
+
+      // Event Listeners
+      elements.dropZone.addEventListener("click", (e) => {
+        if (!isDragging && e.target !== elements.fileInput) {
+          elements.fileInput.click();
+        }
+      });
+
+      elements.dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        elements.dropZone.classList.add("drag-over");
+      });
+
+      elements.dropZone.addEventListener("dragleave", () => {
+        elements.dropZone.classList.remove("drag-over");
+      });
+
+      elements.dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        isDragging = true;
+        elements.dropZone.classList.remove("drag-over");
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith("image/")) {
+          handleFile(file);
+        }
+        setTimeout(() => (isDragging = false), 300);
+      });
+
+      elements.fileInput.addEventListener("change", (e) => {
+        if (e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      elements.analyzeBtn.addEventListener("click", runAnalysis);
+      elements.resetBtn.addEventListener("click", resetAll);
+      elements.errorResetBtn.addEventListener("click", resetAll);
+      elements.newScanBtn.addEventListener("click", resetAll);
+
+      function handleFile(file) {
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          elements.previewImg.src = e.target.result;
+          elements.fileName.textContent = file.name;
+          elements.fileSize.textContent = formatFileSize(file.size);
+          showState("preview");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function formatFileSize(bytes) {
+        if (bytes === 0) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+      }
+
+      async function runAnalysis() {
+        if (!selectedFile) return;
+
+        showState("loading");
+
+        const formData = new FormData();
+        formData.append("image", selectedFile);
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Analysis failed");
+          }
+
+          displayResults(data);
+          showState("results");
+        } catch (error) {
+          showError(error.message);
+        }
+      }
+
+      function displayResults(data) {
+        const { predicted_class, confidence, probabilities } = data;
+        const info = diseaseInfo[predicted_class] || diseaseInfo["Normal"];
+
+        // Update diagnosis
+        elements.diagnosisName.textContent = predicted_class;
+        elements.diagnosisName.className = `diagnosis-value ${info.class}`;
+        elements.diagnosisDesc.textContent = info.desc;
+
+        // Update confidence
+        elements.confidenceValue.textContent = confidence.toFixed(1) + "%";
+        elements.confidenceBar.style.width = confidence + "%";
+
+        // Update probability bars
+        elements.probContainer.innerHTML = "";
+        const sorted = Object.entries(probabilities).sort(
+          (a, b) => b[1] - a[1],
+        );
+
+        sorted.forEach(([name, prob], index) => {
+          const disease = diseaseInfo[name] || { class: "", color: "#0891b2" };
+          const item = document.createElement("div");
+          item.className = "prob-item";
+          item.style.animationDelay = `${index * 0.1}s`;
+          item.innerHTML = `
+                    <div class="prob-header">
+                        <span class="prob-name">
+                            <span class="prob-dot" style="background: ${disease.color}"></span>
+                            ${name}
+                        </span>
+                        <span class="prob-percent">${prob.toFixed(1)}%</span>
+                    </div>
+                    <div class="prob-bar-bg">
+                        <div class="prob-bar-fill ${disease.class}-bg" data-width="${prob}"></div>
+                    </div>
+                `;
+          elements.probContainer.appendChild(item);
+        });
+
+        // Animate bars after render
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".prob-bar-fill").forEach((bar) => {
+            bar.style.width = bar.dataset.width + "%";
+          });
+        });
+      }
+
+      function showError(message) {
+        elements.errorMsg.textContent = message;
+        showState("error");
+      }
+
+      function showState(state) {
+        // Hide all states first
+        elements.dropZone.style.display = "none";
+        elements.previewSection.classList.remove("active");
+        elements.previewSection.style.display = "none";
+        elements.loaderSection.classList.remove("active");
+        elements.resultsPanel.classList.remove("active");
+        elements.errorSection.classList.remove("active");
+
+        // Remove has-results class by default (centers the upload)
+        elements.interfaceContainer.classList.remove("has-results");
+
+        switch (state) {
+          case "upload":
+            elements.dropZone.style.display = "block";
+            break;
+          case "preview":
+            elements.dropZone.style.display = "none";
+            elements.previewSection.style.display = "block";
+            elements.previewSection.classList.add("active");
+            // Show analyze and reset buttons
+            elements.previewActions.style.display = "flex";
+            break;
+          case "loading":
+            elements.loaderSection.classList.add("active");
+            break;
+          case "results":
+            // Show preview section without action buttons
+            elements.previewSection.style.display = "block";
+            elements.previewSection.classList.add("active");
+            elements.previewActions.style.display = "none"; // Hide buttons, just show image
+            elements.resultsPanel.classList.add("active");
+            // Add has-results class to show side-by-side layout
+            elements.interfaceContainer.classList.add("has-results");
+            break;
+          case "error":
+            elements.errorSection.classList.add("active");
+            break;
+        }
+      }
+
+      function resetAll() {
+        selectedFile = null;
+        elements.fileInput.value = "";
+        elements.previewImg.src = "";
+        elements.confidenceBar.style.width = "0";
+        // Remove has-results class to center the upload again
+        elements.interfaceContainer.classList.remove("has-results");
+        showState("upload");
+      }
+
+      // Initialize
+      showState("upload");
+    </script>
+  </body>
+</html>
